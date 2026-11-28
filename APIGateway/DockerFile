@@ -15,14 +15,14 @@ COPY src ./src
 RUN chmod +x mvnw
 
 # Build application
-RUN apt-get update && apt-get install -y maven && mvn clean package -DskipTests
+RUN ./mvnw clean package -DskipTests
 
 
 # Stage 2: Run Spring Boot application
 FROM eclipse-temurin:21-jre
 
 WORKDIR /app
-EXPOSE 8000
+EXPOSE 8003
 
 # Copy generated JAR file
 COPY --from=build /app/target/*.jar app.jar

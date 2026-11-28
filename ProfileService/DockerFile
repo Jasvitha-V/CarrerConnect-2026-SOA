@@ -15,7 +15,7 @@ COPY src ./src
 RUN chmod +x mvnw
 
 # Build application
-RUN apt-get update && apt-get install -y maven && mvn clean package -DskipTests
+RUN ./mvnw clean package -DskipTests
 
 
 # Stage 2: Run Spring Boot application
