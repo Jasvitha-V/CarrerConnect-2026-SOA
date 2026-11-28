@@ -1,4 +1,4 @@
-name: career-connect
+name: career-connect-deployment
 
 services:
   postgresdb:
@@ -26,7 +26,7 @@ services:
     image: jasvithavattikuti/eureka-server:latest
     build:
       context: ./EurekaServer
-      dockerfile: DockerFile
+      dockerfile: Dockerfile
     container_name: eureka-server
     ports:
       - "8761:8761"
@@ -38,7 +38,7 @@ services:
     image: jasvithavattikuti/api-gateway:latest
     build:
       context: ./APIGateway
-      dockerfile: DockerFile
+      dockerfile: Dockerfile
     container_name: api-gateway
     ports:
       - "7000:9000"
@@ -57,7 +57,7 @@ services:
     image: jasvithavattikuti/profile-service:latest
     build:
       context: ./ProfileService
-      dockerfile: DockerFile
+      dockerfile: Dockerfile
     container_name: profile-service
     ports:
       - "7001:9001"
@@ -76,7 +76,7 @@ services:
     image: jasvithavattikuti/job-service:latest
     build:
       context: ./JobService
-      dockerfile: DockerFile
+      dockerfile: Dockerfile
     container_name: job-service
     ports:
       - "7002:9002"
@@ -95,7 +95,7 @@ services:
     image: jasvithavattikuti/application-service:latest
     build:
       context: ./ApplicationService
-      dockerfile: DockerFile
+      dockerfile: Dockerfile
     container_name: application-service
     ports:
       - "7003:9003"
