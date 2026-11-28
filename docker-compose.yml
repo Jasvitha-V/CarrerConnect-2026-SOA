@@ -1,6 +1,9 @@
+
 name: career-connect
 
 services:
+
+  # PostgreSQL Database
   postgresdb:
     image: postgres:16-alpine
     container_name: postgresdb
@@ -22,6 +25,7 @@ services:
     networks:
       - microservices-network
 
+  # Eureka Server
   eureka-server:
     image: jasvithavattikuti/eureka-server:latest
     build:
@@ -34,25 +38,7 @@ services:
     networks:
       - microservices-network
 
-  api-gateway:
-    image: jasvithavattikuti/api-gateway:latest
-    build:
-      context: ./APIGateway
-      dockerfile: DockerFile
-    container_name: api-gateway
-    ports:
-      - "7000:9000"
-    environment:
-      EUREKA_INSTANCE_STATUSPAGEURL: http://localhost:7000/actuator/info
-    depends_on:
-      - eureka-server
-      - application-service
-      - job-service
-      - profile-service
-    restart: unless-stopped
-    networks:
-      - microservices-network
-
+  # Profile Service
   profile-service:
     image: jasvithavattikuti/profile-service:latest
     build:
@@ -62,6 +48,12 @@ services:
     ports:
       - "7001:9001"
     environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgresdb:5432/projectdb
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: docker
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
+      EUREKA_INSTANCE_HOSTNAME: profile-service
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
       EUREKA_INSTANCE_STATUSPAGEURL: http://localhost:7001/actuator/info
     depends_on:
       eureka-server:
@@ -72,6 +64,7 @@ services:
     networks:
       - microservices-network
 
+  # Job Service
   job-service:
     image: jasvithavattikuti/job-service:latest
     build:
@@ -81,6 +74,12 @@ services:
     ports:
       - "7002:9002"
     environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgresdb:5432/projectdb
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: docker
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
+      EUREKA_INSTANCE_HOSTNAME: job-service
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
       EUREKA_INSTANCE_STATUSPAGEURL: http://localhost:7002/actuator/info
     depends_on:
       eureka-server:
@@ -91,6 +90,7 @@ services:
     networks:
       - microservices-network
 
+  # Application Service
   application-service:
     image: jasvithavattikuti/application-service:latest
     build:
@@ -100,6 +100,12 @@ services:
     ports:
       - "7003:9003"
     environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgresdb:5432/projectdb
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: docker
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
+      EUREKA_INSTANCE_HOSTNAME: application-service
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
       EUREKA_INSTANCE_STATUSPAGEURL: http://localhost:7003/actuator/info
     depends_on:
       eureka-server:
@@ -110,9 +116,34 @@ services:
     networks:
       - microservices-network
 
+  # API Gateway
+  api-gateway:
+    image: jasvithavattikuti/api-gateway:latest
+    build:
+      context: ./APIGateway
+      dockerfile: DockerFile
+    container_name: api-gateway
+    ports:
+      - "7000:9000"
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
+      EUREKA_INSTANCE_HOSTNAME: api-gateway
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
+      EUREKA_INSTANCE_STATUSPAGEURL: http://localhost:7000/actuator/info
+    depends_on:
+      - eureka-server
+      - profile-service
+      - job-service
+      - application-service
+    restart: unless-stopped
+    networks:
+      - microservices-network
+
+# Persistent Database Volume
 volumes:
   postgres_data:
 
+# Docker Network
 networks:
   microservices-network:
     driver: bridge
