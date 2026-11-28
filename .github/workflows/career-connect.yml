@@ -48,4 +48,4 @@ jobs:
           file: ${{ matrix.service.context }}/Dockerfile
           push: ${{ github.event_name == 'push' }}
           tags: |
-            rohitsivakumar/${{ matrix.service.name }}:latest
+            jasvithavattikuti/${{ matrix.service.name }}:latest
