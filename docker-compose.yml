@@ -1,4 +1,4 @@
-name: career-connect-deployment
+name: career-connect
 
 services:
   postgresdb:
